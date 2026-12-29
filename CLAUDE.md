@@ -3,9 +3,12 @@
 Fase 1 de cuatro: 1) hub que solo lee, 2) voz de Jarvis hacia Claude, 3) el hub como panel de Jarvis, 4) celular y SAT.
 
 - Español en todo. HTML, CSS y JavaScript sin compilar. Ningún archivo propio pasa de 250 líneas.
-- **Solo lee.** Ningún lector cambia lo que guardó una app. Única excepción: supabase-js renueva la sesión compartida con Metodología y Estudio-Labs.
+- **Solo lee.** Ningún lector cambia lo que guardó una app. El hub solo guarda sus gustos (`hub.colores`, `hub.angosto`). Excepción: supabase-js renueva la sesión compartida con Metodología y Estudio-Labs.
 - Funciona porque todo vive en psantos2729.github.io: el navegador comparte localStorage entre esas páginas. En otra dirección no ve nada.
 - Los puntos de Daily Tracker y el resumen de FindU salen de **sus** módulos publicados (`/daily-tracker/js/dayScore.js`, `/FindU/js/home.items.js`). Si allá cambian de nombre esas funciones, ajustar `js/lectores.js`.
-- `js/config.js`: lista de proyectos. `js/lectores.js`: un lector por app. `js/cursos.js` y `js/hoy.js`: reglas puras, con pruebas.
+- Diseño elegido por Paolo (2026-12-29): «Todo adentro». Las apps se abren en marcos dentro del hub, con el menú al lado; no le gustó la primera versión (casi negra, celeste, un color por proyecto, lista de enlaces que salían del hub). Colores por defecto: Cobre; se cambian al pie de Hoy.
+- `js/marcos.js` recarga una app si otra pestaña cambió su avance: guardan todo de una vez y una copia vieja lo pisaría.
+- Google no permite entrar dentro de un marco: el inicio de sesión se abre en otra pestaña.
+- `js/config.js`: lista de proyectos. `js/lectores.js`: un lector por app. `js/vistas.js`: lo que se dibuja. `js/cursos.js` y `js/hoy.js`: reglas puras, con pruebas.
 - Los textos de otras apps entran con `el()`, nunca con innerHTML.
 - SAT Prep nunca se publica: ni preguntas ni figuras aquí.

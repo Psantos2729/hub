@@ -1,73 +1,72 @@
-// Lee todas las apps a la vez y dibuja la vista. Si una falla, las demás siguen.
+// Une todo: lee las apps, decide qué se ve según la dirección (#hoy, #tracker, #cibercurso/leccion...) y dibuja.
 import { PROYECTOS } from './config.js';
 import { LECTORES } from './lectores.js';
 import { diaDe } from './fechas.js';
-import { ordenar } from './hoy.js';
+import { esconder, mostrar } from './marcos.js';
+import { aviso, hoy, menu } from './vistas.js';
 
-const vista = document.querySelector('#vista');
+const $ = (s) => document.querySelector(s);
 let resultados = {}; // { [id]: lo que devolvió su lector }
 let vuelta = 0;
 
-/** Crea un elemento. Los textos entran como texto, nunca como HTML: vienen de otras apps. */
-function el(etiqueta, atributos = {}, ...hijos) {
-  const nodo = document.createElement(etiqueta);
-  for (const [k, v] of Object.entries(atributos)) if (v != null) nodo.setAttribute(k, v);
-  nodo.append(...hijos.flat().filter((h) => h != null));
-  return nodo;
+/** Guarda un gusto del hub; sin almacenamiento, vale hasta cerrar. */
+const recordar = (clave, valor) => { try { localStorage.setItem(clave, valor); } catch { /* igual funciona */ } };
+
+function lugar() {
+  const [id, ruta] = location.hash.slice(1).split('/');
+  return { p: PROYECTOS.find((x) => x.id === id) ?? null, ruta: ruta ? decodeURIComponent(ruta) : null };
 }
-
-const direccion = (p, ruta = '') => p.url + ruta;
-const barra = (pct, nombre) => el('div', { class: 'barra', role: 'progressbar', 'aria-label': nombre, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct },
-  el('i', { style: `width:${pct}%` }));
-
-function texto(p) {
-  const r = resultados[p.id];
-  if (p.local) return p.local;
-  if (!r) return 'Leyendo…';
-  if (r.error) return 'No se pudo leer.';
-  if (r.entrar) return 'Entra con tu cuenta en la app para verla aquí.';
-  return r.vacio ?? r.texto;
-}
-const detalle = (p) => el('p', { class: `chico ${resultados[p.id]?.error ? 'mal' : 'suave'}`, title: resultados[p.id]?.error }, texto(p));
-const avance = (p) => (typeof resultados[p.id]?.pct === 'number' ? barra(resultados[p.id].pct, `Avance de ${p.nombre}`) : null);
-
-function hoy() {
-  const conUrl = PROYECTOS.filter((p) => p.url);
-  const pendientes = ordenar(conUrl.flatMap((p) => (resultados[p.id]?.pendientes ?? []).map((x) => ({ ...x, p }))));
-  const leyendo = conUrl.some((p) => !resultados[p.id]);
-  const [primero, ...resto] = pendientes;
-  const sigue = leyendo && !primero ? el('p', { class: 'suave' }, 'Leyendo tus apps…')
-    : !primero ? el('p', { class: 'suave' }, 'No hay nada pendiente en lo que pude leer. Revisa al lado si falta entrar en alguna app.')
-      : el('a', { class: 'sigue', href: direccion(primero.p, primero.ruta) }, 'Sigue ahora', el('strong', {}, primero.titulo),
-        `${primero.p.nombre} · ${primero.detalle}`, el('br'), el('b', {}, 'Abrir'));
-  return el('div', { class: 'hoy' },
-    el('section', { 'aria-label': 'Pendientes' }, sigue, el('ul', { class: 'lista' }, resto.map((x) => el('li', { style: `--c:${x.p.color}` },
-      el('a', { href: direccion(x.p, x.ruta) }, el('i'), el('span', {}, el('span', { class: 't' }, x.titulo), el('span', { class: 'chico suave' }, x.detalle)), el('em', {}, x.p.nombre)))))),
-    el('section', { 'aria-label': 'Cómo va cada proyecto' }, el('ul', { class: 'estado' }, conUrl.map((p) => el('li', { style: `--c:${p.color}` },
-      el('a', { href: p.url }, el('div', { class: 'fila' }, el('strong', {}, p.nombre), detalle(p)), avance(p)))))));
-}
-
-const proyectos = () => el('ul', { class: 'tarjetas' }, PROYECTOS.map((p) => el('li', { style: `--c:${p.color}` },
-  el('h2', {}, p.nombre), detalle(p), avance(p), p.url ? el('a', { href: p.url, 'aria-label': `Abrir ${p.nombre}` }, resultados[p.id]?.entrar ? 'Entrar' : 'Abrir') : null)));
 
 function dibujar() {
-  const cual = location.hash === '#proyectos' ? 'proyectos' : 'hoy';
-  document.querySelectorAll('nav a').forEach((a) => (a.hash === `#${cual}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-  document.querySelector('#fecha').textContent = new Date().toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'long' });
-  vista.replaceChildren(cual === 'hoy' ? hoy() : proyectos());
+  const { p, ruta } = lugar();
+  const conFoco = document.activeElement?.closest('#menu a')?.getAttribute('href'); // redibujar no debe quitar el foco del teclado
+  $('#menu').replaceChildren(...menu(p?.id ?? 'hoy', resultados, ocultar));
+  if (conFoco) $(`#menu a[href="${conFoco}"]`)?.focus();
+  $('#menu [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // en el celular el menú se desliza
+  document.title = p ? `${p.nombre} · Hub` : 'Hub';
+  const adentro = p?.url && !resultados[p.id]?.entrar;
+  $('#vista').hidden = Boolean(adentro);
+  if (!adentro) {
+    esconder();
+    $('#vista').replaceChildren(p ? aviso(p) : hoy(resultados, colores));
+    return;
+  }
+  mostrar(p.id, ruta);
+  // La ruta se usa una vez: si se quedara en la dirección, cada dibujo devolvería la app a ese lugar.
+  if (ruta) history.replaceState(null, '', `#${p.id}`);
+}
+
+function colores(id) {
+  document.documentElement.dataset.colores = id;
+  recordar('hub.colores', id);
+  dibujar();
+  $('.colores [aria-pressed=true]')?.focus();
+}
+
+function ocultar() {
+  recordar('hub.angosto', document.body.classList.toggle('angosto') ? '1' : '');
+  dibujar();
+  $('#ocultar').focus();
 }
 
 async function leer() {
   const esta = ++vuelta; // si empieza otra lectura, lo que llegue tarde de esta no se dibuja
   const dia = diaDe(new Date());
-  const nuevos = {};
   await Promise.all(Object.entries(LECTORES).map(async ([id, lector]) => {
-    try { nuevos[id] = await lector(dia); } catch (e) { console.error(id, e); nuevos[id] = { error: String(e?.message ?? e) }; }
-    if (esta === vuelta) { resultados = { ...resultados, [id]: nuevos[id] }; dibujar(); }
+    let r;
+    try { r = await lector(dia); } catch (e) { console.error(id, e); r = { error: String(e?.message ?? e) }; }
+    if (esta !== vuelta) return;
+    resultados = { ...resultados, [id]: r };
+    dibujar();
   }));
 }
 
-addEventListener('hashchange', dibujar);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) leer(); }); // al volver de otra app, con lo recién hecho
+let espera;
+const pronto = () => { clearTimeout(espera); espera = setTimeout(leer, 400); };
+
+try { document.body.classList.toggle('angosto', localStorage.getItem('hub.angosto') === '1'); } catch { /* menú completo */ }
+addEventListener('hashchange', () => { dibujar(); if (!lugar().p) leer(); }); // al volver a Hoy, con lo recién hecho
+addEventListener('storage', (e) => { if (PROYECTOS.some((p) => p.clave === e.key) || e.key?.startsWith('universidades.')) pronto(); }); // una app guardó algo
+document.addEventListener('visibilitychange', () => { if (!document.hidden) leer(); });
 dibujar();
 leer();

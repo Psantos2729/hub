@@ -1,14 +1,15 @@
 // Los proyectos del hub y de dónde se leen. Para agregar uno, copia un bloque y, si guarda datos, escribe su lector en lectores.js.
+// clave: dónde guarda todo su avance de una vez en el navegador; marcos.js la vigila para que dos copias abiertas no se pisen.
 export const PROYECTOS = [
-  { id: 'tracker', nombre: 'Daily Tracker', color: '#4d9fff', url: '/daily-tracker/' },
-  { id: 'metodologia', nombre: 'Metodología', color: '#6fd3b1', url: '/metodolog-a-clases/' },
-  { id: 'cibercurso', nombre: 'Cibercurso', color: '#ff8a3d', url: '/cibercurso/' },
-  { id: 'olimpiadas', nombre: 'Prep Olimpiadas', color: '#ffe9a0', url: '/prep-olimpiadas/' },
-  { id: 'pylab', nombre: 'Estudio-Labs', color: '#c9a6ff', url: '/Estudio-Labs/' },
-  { id: 'findu', nombre: 'FindU', color: '#ff7f9f', url: '/FindU/' },
+  { id: 'tracker', nombre: 'Daily Tracker', url: '/daily-tracker/', clave: 'dailyTracker' },
+  { id: 'metodologia', nombre: 'Metodología', url: '/metodolog-a-clases/' },
+  { id: 'cibercurso', nombre: 'Cibercurso', url: '/cibercurso/', clave: 'cibercurso' },
+  { id: 'olimpiadas', nombre: 'Prep Olimpiadas', url: '/prep-olimpiadas/', clave: 'prep-olimpiadas' },
+  { id: 'pylab', nombre: 'Estudio-Labs', url: '/Estudio-Labs/' },
+  { id: 'findu', nombre: 'FindU', url: '/FindU/' },
   // Viven solo en la laptop: una página de internet no puede abrirlos. SAT Prep nunca se publica.
-  { id: 'sat', nombre: 'SAT Prep', color: '#ffe45e', local: 'Dile a Jarvis «abre SAT Prep».' },
-  { id: 'espacios', nombre: 'Espacios 3D', color: '#f08fb0', local: 'Se abre con ABRIR APP.bat, en su carpeta.' },
+  { id: 'sat', nombre: 'SAT Prep', local: 'Dile a Jarvis «abre SAT Prep».' },
+  { id: 'espacios', nombre: 'Espacios 3D', local: 'Se abre con ABRIR APP.bat, en su carpeta.' },
 ];
 
 // Son claves públicas: ya van en el código que cada app publica. Lo que protege los datos es la RLS de Supabase.
