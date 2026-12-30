@@ -36,7 +36,7 @@ export function menu(actual, resultados, alOcultar, jarvis) {
       el('span', { class: 'largo' }, 'Menú angosto'), el('span', { class: 'corto', 'aria-hidden': 'true' }, '→'))];
 }
 
-export function hoy(resultados, elegirColores) {
+export function hoy(resultados, elegirColores, copias) {
   const apps = PROYECTOS.filter((p) => p.url);
   const [primero, ...resto] = ordenar([...PROYECTOS, { id: 'jarvis', nombre: 'Jarvis' }].flatMap((p) => (resultados[p.id]?.pendientes ?? []).map((x) => ({ ...x, p }))));
   const leyendo = apps.some((p) => !resultados[p.id]);
@@ -53,6 +53,7 @@ export function hoy(resultados, elegirColores) {
       el('span', {}, el('strong', {}, x.titulo), el('span', { class: 'chico suave' }, x.detalle)), el('span', { class: 'chico suave' }, x.p.nombre))))),
     fuera.length ? el('p', { class: 'nota suave' }, `Falta entrar con tu cuenta en ${fuera.join(' y ')}.`) : null,
     fallas.length ? el('p', { class: 'nota mal' }, `No pude leer ${fallas.join(' ni ')}. Las demás están bien.`) : null,
+    copias,
     el('div', { class: 'colores', role: 'group', 'aria-label': 'Colores' }, 'Colores', COLORES.map(([id, nombre, x, y]) => el('button', { style: `--x:${x};--y:${y}`,
       'aria-pressed': `${document.documentElement.dataset.colores === id}`, onclick: () => elegirColores(id) }, nombre))));
 }

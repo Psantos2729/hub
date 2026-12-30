@@ -50,6 +50,9 @@ ul{list-style:none;margin:0;padding:0}
 .lista strong{display:block;font-weight:600;overflow-wrap:anywhere}
 .lista a:hover strong{color:var(--a)}
 .nota{margin-top:26px}
+.copias{display:grid;gap:10px;justify-items:start;margin-top:40px;max-width:62ch}.copias h2{font-size:22px;line-height:1.2}
+.elegir{display:grid;gap:8px;justify-items:start}.elegir .boton{padding:8px 20px;text-align:left}
+.enlace{min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px}
 .colores{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:34px;color:var(--suave)}
 .colores button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;border-radius:9px}
 .colores button::before{content:"";width:18px;height:18px;border-radius:50%;border:1px solid var(--suave);background:linear-gradient(90deg,var(--x) 50%,var(--y) 50%)}

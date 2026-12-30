@@ -1,6 +1,7 @@
 // Une todo: lee las apps, decide qué se ve según la dirección (#hoy, #tracker, #cibercurso/leccion...) y dibuja.
 import { PROYECTOS } from './config.js';
 import { LECTORES } from './lectores.js';
+import { empezar, vistaCopias } from './copias.js';
 import { diaDe } from './fechas.js';
 import { abrirEnLaptop, corto, paraHoy, vigilar, vistaJarvis } from './jarvis.js';
 import { resumenSat } from './hoy.js';
@@ -41,7 +42,7 @@ function dibujar() {
   $('#vista').hidden = Boolean(adentro);
   if (!adentro) {
     esconder();
-    const que = p ? aviso(p, resultados[p.id], abrirEnLaptop) : enJarvis ? vistaJarvis(ultima) : hoy(resultados, colores);
+    const que = p ? aviso(p, resultados[p.id], abrirEnLaptop) : enJarvis ? vistaJarvis(ultima) : hoy(resultados, colores, vistaCopias());
     if ($('#vista').firstChild !== que) $('#vista').replaceChildren(que); // volver a poner lo mismo quitaría el foco de lo que escribes
     return;
   }
@@ -86,4 +87,5 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) leer
 llegar();
 dibujar();
 leer();
+empezar({ llego: leer, cambio: () => { if (!lugar().p && location.hash !== '#jarvis') dibujar(); }, abierta: () => lugar().p?.id ?? null });
 vigilar((datos) => { resultados = { ...resultados, jarvis: paraHoy(datos), sat: resumenSat(datos?.sat, diaDe(new Date())) }; dibujar(); }, (app) => { location.hash = idDe(app); });

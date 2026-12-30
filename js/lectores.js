@@ -110,7 +110,7 @@ async function pedir(consulta) {
   if (error) throw new Error(error.message);
   return data;
 }
-async function conSesion(app) {
+export async function conSesion(app) {
   const db = cliente(app);
   return db && (await db.auth.getSession()).data.session ? db : null;
 }
