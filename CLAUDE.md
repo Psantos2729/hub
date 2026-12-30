@@ -10,5 +10,6 @@ Fase 1 de cuatro: 1) hub que solo lee, 2) voz de Jarvis hacia Claude, 3) el hub 
 - `js/marcos.js` recarga una app si otra pestaña cambió su avance: guardan todo de una vez y una copia vieja lo pisaría.
 - Google no permite entrar dentro de un marco: el inicio de sesión se abre en otra pestaña.
 - `js/config.js`: lista de proyectos. `js/lectores.js`: un lector por app. `js/vistas.js`: lo que se dibuja. `js/cursos.js` y `js/hoy.js`: reglas puras, con pruebas.
+- Jarvis (fase 3): `js/puente.js` habla con el Jarvis de la laptop en 127.0.0.1 (`paolo/puente.py`, ruta `/hub`) y `js/jarvis.js` dibuja su página. La clave llega en la dirección cuando Jarvis abre el hub y se guarda solo en la pestaña: **nunca en localStorage**, porque lo leen las demás páginas del mismo sitio. El hub pide, pero no puede decir «sí» ni publicar.
 - Los textos de otras apps entran con `el()`, nunca con innerHTML.
 - SAT Prep nunca se publica: ni preguntas ni figuras aquí.

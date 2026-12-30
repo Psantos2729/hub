@@ -4,6 +4,7 @@ import test from 'node:test';
 import { repasosQueTocan, resumenCurso } from '../js/cursos.js';
 import { cuando, diaDe, diasHasta } from '../js/fechas.js';
 import { ordenar } from '../js/hoy.js';
+import { deJarvis, idDe } from '../js/puente.js';
 
 const M = [0, 1].map((n) => ({ id: `M0${n}`, titulo: `Mod ${n}`, posicion: n, requisitos: n ? ['M00'] : [],
   lecciones: [{ id: `M0${n}-L01`, titulo: 'Lec' }], ejercicios: [{ id: `M0${n}-E01`, titulo: 'Ej' }] }));
@@ -40,4 +41,11 @@ test('fechas locales y frases', () => {
 });
 test('lo vencido va antes que la prioridad y los cursos al final', () => {
   assert.deepEqual(ordenar([{ orden: 5 }, { orden: 1 }, { orden: 0, dias: 0 }, { orden: 0, dias: -3 }]).map((x) => x.dias ?? x.orden), [-3, 0, 1, 5]);
+});
+test('la dirección con la que Jarvis abre el hub', () => {
+  const clave = 'aB3_-'.repeat(6);
+  assert.deepEqual(deJarvis(`#j=8123.${clave}&ir=/FindU/`), { clave: `8123.${clave}`, id: 'findu' });
+  assert.equal(deJarvis(`#j=8123.${clave}&ir=`).id, 'hoy');
+  for (const mala of ['', '#hoy', '#j=8123.corta&ir=', `#j=malo.com.${clave}&ir=`, `#j=8123.${clave}&ir=https://malo.com`]) assert.equal(deJarvis(mala), null);
+  assert.equal(idDe('/no-esta/'), 'hoy');
 });

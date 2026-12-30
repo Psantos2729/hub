@@ -25,12 +25,12 @@ function cifra(r) {
   return typeof r.pct === 'number' ? `${r.pct} %` : `${r.pendientes.length || ''}`;
 }
 
-export function menu(actual, resultados, alOcultar) {
+export function menu(actual, resultados, alOcultar, jarvis) {
   const angosto = document.body.classList.contains('angosto');
   const fila = (id, nombre, corto, dato) => el('a', { href: `#${id}`, title: nombre, 'aria-label': `${nombre} ${dato}`, 'aria-current': id === actual ? 'page' : null },
     el('span', { class: 'largo' }, nombre), el('span', { class: 'corto' }, corto), el('small', {}, dato));
   const corto = (n) => (n.includes(' ') || n.includes('-') ? n.split(/[ -]/).map((x) => x[0]).join('') : n.slice(0, 2));
-  return [fila('hoy', 'Hoy', 'Hoy', ''),
+  return [fila('hoy', 'Hoy', 'Hoy', ''), fila('jarvis', 'Jarvis', 'Ja', jarvis),
     ...PROYECTOS.map((p) => fila(p.id, p.nombre, corto(p.nombre), p.local ? '' : cifra(resultados[p.id]))),
     el('button', { id: 'ocultar', 'aria-label': angosto ? 'Mostrar el menú completo' : 'Hacer angosto el menú', onclick: alOcultar },
       el('span', { class: 'largo' }, 'Menú angosto'), el('span', { class: 'corto', 'aria-hidden': 'true' }, '→'))];
@@ -38,7 +38,7 @@ export function menu(actual, resultados, alOcultar) {
 
 export function hoy(resultados, elegirColores) {
   const apps = PROYECTOS.filter((p) => p.url);
-  const [primero, ...resto] = ordenar(apps.flatMap((p) => (resultados[p.id]?.pendientes ?? []).map((x) => ({ ...x, p }))));
+  const [primero, ...resto] = ordenar([...apps, { id: 'jarvis', nombre: 'Jarvis' }].flatMap((p) => (resultados[p.id]?.pendientes ?? []).map((x) => ({ ...x, p }))));
   const leyendo = apps.some((p) => !resultados[p.id]);
   const total = resto.length + (primero ? 1 : 0);
   const fallas = apps.filter((p) => resultados[p.id]?.error).map((p) => p.nombre);

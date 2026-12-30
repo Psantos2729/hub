@@ -35,7 +35,16 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:
 .primero h2{font-size:24px;line-height:1.2;margin:2px 0;overflow-wrap:anywhere}
 .boton{display:inline-grid;place-items:center;min-height:46px;padding:0 20px;border-radius:9px;background:var(--a);color:var(--sobre);font-weight:600}
 .boton:hover{filter:brightness(1.08)}
+.boton.claro{background:var(--panel);color:var(--texto)}
 ul{list-style:none;margin:0;padding:0}
+.jarvis h1{margin-bottom:8px}.jarvis>.boton{margin-top:18px;min-width:140px}
+.jarvis h2{font-size:22px;line-height:1.2;margin:36px 0 6px}
+.encargo{display:grid;gap:8px;justify-items:start;background:var(--panel);border-radius:14px;padding:22px 24px;margin-top:28px}
+.encargo h2{margin:0 0 6px}.encargo label{font-weight:600}
+.encargo select,.encargo textarea{width:100%;font:inherit;color:inherit;background:var(--fondo);border:1px solid var(--suave);border-radius:9px;padding:10px 12px;resize:vertical}
+.encargo select{width:auto;max-width:100%;min-height:46px}.encargo ::placeholder{color:var(--suave);opacity:1}
+.trabajo,.cosa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--dentro);overflow-wrap:anywhere}
+.cosa{min-height:52px}
 .lista a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;min-height:66px;padding:10px 4px;border-bottom:1px solid var(--dentro)}
 .lista strong{display:block;font-weight:600;overflow-wrap:anywhere}
 .lista a:hover strong{color:var(--a)}
