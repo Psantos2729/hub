@@ -12,4 +12,5 @@ Fase 1 de cuatro: 1) hub que solo lee, 2) voz de Jarvis hacia Claude, 3) el hub 
 - `js/config.js`: lista de proyectos. `js/lectores.js`: un lector por app. `js/vistas.js`: lo que se dibuja. `js/cursos.js` y `js/hoy.js`: reglas puras, con pruebas.
 - Jarvis (fase 3): `js/puente.js` habla con el Jarvis de la laptop en 127.0.0.1 (`paolo/puente.py`, ruta `/hub`) y `js/jarvis.js` dibuja su página. La clave llega en la dirección cuando Jarvis abre el hub y se guarda solo en la pestaña: **nunca en localStorage**, porque lo leen las demás páginas del mismo sitio. El hub pide, pero no puede decir «sí» ni publicar.
 - Los textos de otras apps entran con `el()`, nunca con innerHTML.
-- SAT Prep nunca se publica: ni preguntas ni figuras aquí.
+- SAT Prep nunca se publica: ni preguntas ni figuras aquí. Su `hub.js` le deja a Jarvis dos fechas y cuatro números (`/sat`), Jarvis se los pasa al hub y `resumenSat` los explica. Solo se ven con Jarvis encendido.
+- Se instala en el celular como app (`manifest.webmanifest`, `iconos/`). El avance que cada app guarda en el navegador es de cada aparato: no se copia entre celular y laptop.

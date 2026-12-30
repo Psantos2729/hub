@@ -2,7 +2,8 @@
 import { PROYECTOS } from './config.js';
 import { LECTORES } from './lectores.js';
 import { diaDe } from './fechas.js';
-import { corto, paraHoy, vigilar, vistaJarvis } from './jarvis.js';
+import { abrirEnLaptop, corto, paraHoy, vigilar, vistaJarvis } from './jarvis.js';
+import { resumenSat } from './hoy.js';
 import { esconder, mostrar } from './marcos.js';
 import { deJarvis, guardarClave, idDe } from './puente.js';
 import { aviso, hoy, menu } from './vistas.js';
@@ -40,7 +41,7 @@ function dibujar() {
   $('#vista').hidden = Boolean(adentro);
   if (!adentro) {
     esconder();
-    const que = p ? aviso(p) : enJarvis ? vistaJarvis(ultima) : hoy(resultados, colores);
+    const que = p ? aviso(p, resultados[p.id], abrirEnLaptop) : enJarvis ? vistaJarvis(ultima) : hoy(resultados, colores);
     if ($('#vista').firstChild !== que) $('#vista').replaceChildren(que); // volver a poner lo mismo quitaría el foco de lo que escribes
     return;
   }
@@ -85,4 +86,4 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) leer
 llegar();
 dibujar();
 leer();
-vigilar((datos) => { resultados = { ...resultados, jarvis: paraHoy(datos) }; dibujar(); }, (app) => { location.hash = idDe(app); });
+vigilar((datos) => { resultados = { ...resultados, jarvis: paraHoy(datos), sat: resumenSat(datos?.sat, diaDe(new Date())) }; dibujar(); }, (app) => { location.hash = idDe(app); });

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { repasosQueTocan, resumenCurso } from '../js/cursos.js';
 import { cuando, diaDe, diasHasta } from '../js/fechas.js';
-import { ordenar } from '../js/hoy.js';
+import { ordenar, resumenSat } from '../js/hoy.js';
 import { deJarvis, idDe } from '../js/puente.js';
 
 const M = [0, 1].map((n) => ({ id: `M0${n}`, titulo: `Mod ${n}`, posicion: n, requisitos: n ? ['M00'] : [],
@@ -48,4 +48,15 @@ test('la dirección con la que Jarvis abre el hub', () => {
   assert.equal(deJarvis(`#j=8123.${clave}&ir=`).id, 'hoy');
   for (const mala of ['', '#hoy', '#j=8123.corta&ir=', `#j=malo.com.${clave}&ir=`, `#j=8123.${clave}&ir=https://malo.com`]) assert.equal(deJarvis(mala), null);
   assert.equal(idDe('/no-esta/'), 'hoy');
+});
+test('SAT Prep: solo números, y los de otro día no cuentan como de hoy', () => {
+  const sat = { fecha: '2026-12-29', examen: '2027-01-23', tarjetas: 1, errores: 0, hechas: 5, meta: 20 };
+  const r = resumenSat(sat, '2026-12-29');
+  assert.equal(r.texto, 'Faltan 25 días para el examen. Hoy llevas 5 de 20 preguntas');
+  assert.equal(r.pct, 25);
+  assert.deepEqual(r.pendientes.map((p) => p.titulo), ['Repasar 1 tarjeta', 'Contestar 15 preguntas más']);
+  assert.equal(resumenSat({ ...sat, tarjetas: 0, hechas: 30 }, '2026-12-29').pendientes.length, 0);
+  assert.equal(resumenSat(sat, '2026-12-30').texto, 'Faltan 24 días para el examen. Hoy no la has abierto');
+  assert.equal(resumenSat({ ...sat, examen: null }, '2026-12-29').texto, 'Hoy llevas 5 de 20 preguntas');
+  assert.equal(resumenSat(null, '2026-12-29'), null);
 });

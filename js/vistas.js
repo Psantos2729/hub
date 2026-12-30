@@ -31,14 +31,14 @@ export function menu(actual, resultados, alOcultar, jarvis) {
     el('span', { class: 'largo' }, nombre), el('span', { class: 'corto' }, corto), el('small', {}, dato));
   const corto = (n) => (n.includes(' ') || n.includes('-') ? n.split(/[ -]/).map((x) => x[0]).join('') : n.slice(0, 2));
   return [fila('hoy', 'Hoy', 'Hoy', ''), fila('jarvis', 'Jarvis', 'Ja', jarvis),
-    ...PROYECTOS.map((p) => fila(p.id, p.nombre, corto(p.nombre), p.local ? '' : cifra(resultados[p.id]))),
+    ...PROYECTOS.map((p) => fila(p.id, p.nombre, corto(p.nombre), p.local && !resultados[p.id] ? '' : cifra(resultados[p.id]))),
     el('button', { id: 'ocultar', 'aria-label': angosto ? 'Mostrar el menú completo' : 'Hacer angosto el menú', onclick: alOcultar },
       el('span', { class: 'largo' }, 'Menú angosto'), el('span', { class: 'corto', 'aria-hidden': 'true' }, '→'))];
 }
 
 export function hoy(resultados, elegirColores) {
   const apps = PROYECTOS.filter((p) => p.url);
-  const [primero, ...resto] = ordenar([...apps, { id: 'jarvis', nombre: 'Jarvis' }].flatMap((p) => (resultados[p.id]?.pendientes ?? []).map((x) => ({ ...x, p }))));
+  const [primero, ...resto] = ordenar([...PROYECTOS, { id: 'jarvis', nombre: 'Jarvis' }].flatMap((p) => (resultados[p.id]?.pendientes ?? []).map((x) => ({ ...x, p }))));
   const leyendo = apps.some((p) => !resultados[p.id]);
   const total = resto.length + (primero ? 1 : 0);
   const fallas = apps.filter((p) => resultados[p.id]?.error).map((p) => p.nombre);
@@ -48,7 +48,7 @@ export function hoy(resultados, elegirColores) {
     el('p', { class: 'suave' }, new Date().toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase()), tracker ? ` · ${tracker}` : null),
     el('h1', {}, total ? `${total === 1 ? 'Queda 1 cosa' : `Quedan ${total} cosas`}` : leyendo ? 'Leyendo tus apps…' : 'Nada pendiente'),
     primero ? el('div', { class: 'primero' }, el('div', {}, el('p', { class: 'suave' }, 'Empieza por'), el('h2', {}, primero.titulo), el('p', { class: 'suave' }, `${primero.p.nombre} · ${primero.detalle}`)),
-      el('a', { class: 'boton', href: enlace(primero.p.id, primero.ruta) }, 'Abrir aquí')) : null,
+      el('a', { class: 'boton', href: enlace(primero.p.id, primero.ruta) }, primero.p.local ? 'Ver' : 'Abrir aquí')) : null,
     el('ul', { class: 'lista' }, resto.map((x) => el('li', {}, el('a', { href: enlace(x.p.id, x.ruta) },
       el('span', {}, el('strong', {}, x.titulo), el('span', { class: 'chico suave' }, x.detalle)), el('span', { class: 'chico suave' }, x.p.nombre))))),
     fuera.length ? el('p', { class: 'nota suave' }, `Falta entrar con tu cuenta en ${fuera.join(' y ')}.`) : null,
@@ -58,8 +58,9 @@ export function hoy(resultados, elegirColores) {
 }
 
 /** En lugar de la app, cuando no se puede abrir adentro: vive en la laptop o falta entrar. */
-export function aviso(p) {
-  if (p.local) return el('div', {}, el('p', { class: 'suave' }, 'Solo en tu laptop'), el('h1', {}, p.nombre), el('p', {}, p.local));
+export function aviso(p, dato, abrir) {
+  if (p.local) return el('div', {}, el('p', { class: 'suave' }, 'Solo en tu laptop'), el('h1', {}, p.nombre), el('p', {}, dato ? `${dato.texto}.` : p.local),
+    dato ? el('button', { class: 'boton abrir', onclick: () => abrir(p.nombre) }, `Abrir ${p.nombre}`) : null);
   return el('div', {}, el('p', { class: 'suave' }, 'Falta entrar'), el('h1', {}, p.nombre),
     el('p', {}, 'Google no deja entrar desde aquí adentro. Entra una vez en otra pestaña y vuelve: la app se abrirá aquí.'), el('br'),
     el('a', { class: 'boton', href: p.url, target: '_blank', rel: 'noopener' }, `Entrar en ${p.nombre}`));

@@ -7,7 +7,7 @@ import { el } from './vistas.js';
 const TITULOS = { sin: 'Jarvis no está conectado', apagado: 'No encuentro a Jarvis', espera: 'Aquí estoy', escuchando: 'Te escucho', pensando: 'Voy', hablando: 'Listo', pregunta: '¿Lo hago?' };
 const CORTOS = { sin: '', apagado: 'Apagado', espera: 'Listo', escuchando: 'Te oye', pensando: 'Trabaja', hablando: 'Habla', pregunta: 'Pregunta' };
 const AYUDA = {
-  sin: 'Abre Jarvis en tu laptop y dile «abre el hub». Se conecta solo en esa pestaña.',
+  sin: 'Abre Jarvis en tu laptop y dile «abre el hub». Se conecta solo en esa pestaña. Desde el celular, háblale con «conecta el celular».',
   apagado: 'Ábrelo y dile «abre el hub». Si Chrome pregunta si esta página puede ver tu red local, toca Permitir: es para hablar con Jarvis, en tu misma laptop.',
 };
 const ESTADOS = { trabajando: 'Trabajando', listo: 'Terminó. Dile «publícalo» o «descártalo»', 'sin cambios': 'Terminó sin cambiar nada', 'falló': 'No se pudo', interrumpido: 'Se cortó' };
@@ -52,6 +52,9 @@ export function vistaJarvis(app) {
 async function pedir(dato) {
   try { return (await jarvis(dato)).bien; } catch { return false; }
 }
+
+/** Abre en la laptop una app que no está publicada. */
+export const abrirEnLaptop = (proyecto) => pedir({ que: 'abrir', proyecto });
 
 async function encargar(e) {
   e.preventDefault();
@@ -102,7 +105,7 @@ export function vigilar(alCambiar, alIr) {
       }
       pintar();
     }
-    const ahora = JSON.stringify([comoEsta(), datos?.avisos, datos?.pendientes]);
+    const ahora = JSON.stringify([comoEsta(), datos?.avisos, datos?.pendientes, datos?.sat, new Date().getDate()]);
     if (ahora !== visto) { visto = ahora; alCambiar(datos); }
     setTimeout(vuelta, pausa);
   }
